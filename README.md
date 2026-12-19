@@ -1,5 +1,7 @@
 # Pulse Drive
 
+**Play online:** [Pulse Drive](https://pulse-drive-kestrel-20261219.davemandave.chatgpt.site)
+
 Fly the Kestrel through the bloodstream with a miniaturised crew. Start just beyond the aortic arch, destroy ten tumours and get out of the body. Five destination choices give 32 itineraries. There’s also an optional side trip on every level. An automated pilot cruising at normal speed took about 14½ minutes on the direct route and 22½ minutes with all the extended detours. Allow longer for retries.
 
 **Open [Pulse Drive.html](Pulse%20Drive.html) in Chrome or Edge.** It includes all the code, graphics, typefaces and sound. No installation, account or internet connection is required to play. Use a browser with WebGL 2 and hardware acceleration.
