@@ -113,6 +113,12 @@ body:has(#pickup:not([hidden])) #radio{display:none}
 .menu button:not(.primary){background:#ffffff06}
 .menu button:hover:not(.primary),.stops button:hover{background:#3cbdc124}
 .menu button b{margin-left:auto;color:var(--cyan);font-weight:500}
+.pause .menu{gap:8px}
+.pause .menu button{padding-block:10px;min-height:44px}
+.optionsHeading{display:flex;align-items:center;gap:12px;margin:6px 0 2px;color:var(--cyan);font-size:11px}
+.optionsHeading::after{content:"";flex:1;border-top:var(--line)}
+#dedication{display:block;margin-top:2px;font-size:13px;color:var(--gold)}
+.menu [data-action=invertY][aria-pressed=true] .icon{color:var(--cyan)}
 .best{display:block;text-align:center;margin-top:19px}
 #panel p,.info,.guide{font-size:15px;line-height:1.52;color:#d5dfe7}
 #panel .note{font-size:13px;color:#aebbc9}

@@ -11,6 +11,7 @@ function store(key,value){try{localStorage.setItem('pd.'+key,JSON.stringify(valu
 const settings={
   sound:preference('sound',true),
   steady:preference('steady',matchMedia('(prefers-reduced-motion: reduce)').matches),
+  invertY:preference('invertY',false),
   saved:preference('campaign-v1',null),
   best:preference('best',0)
 }
@@ -49,7 +50,7 @@ function play(){
     const axis=(a,b,c)=>clamp(Number(active(a))-Number(active(b))+c,-1,1)
     return {
       x:axis(['KeyD','ArrowRight'],['KeyA','ArrowLeft'],stick.x),
-      y:axis(['KeyW','ArrowUp'],['KeyS','ArrowDown'],stick.y),
+      y:axis(['KeyW','ArrowUp'],['KeyS','ArrowDown'],stick.y)*(settings.invertY?-1:1),
       fire:queuedShot||check('Space','fire','mouseFire'),pointed:clicked??pointed,boost:check('ShiftLeft','ShiftRight','turbo'),
       brake:check('KeyX','brake')||(fineTouch&&!check('ShiftLeft','ShiftRight','turbo'))
     }
@@ -215,6 +216,12 @@ function play(){
     else if(action==='motion'){
       settings.steady=!settings.steady
       store('steady',settings.steady);open('pause')
+    }
+    else if(action==='invertY'){
+      settings.invertY=!settings.invertY
+      store('invertY',settings.invertY)
+      b.setAttribute('aria-pressed',String(settings.invertY))
+      b.querySelector('b').textContent=settings.invertY?'On':'Off'
     }
     else if(action==='atlas'||action==='help')open(action,panel)
     else reset(action)

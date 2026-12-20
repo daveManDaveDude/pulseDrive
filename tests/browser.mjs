@@ -47,6 +47,19 @@ async function check(width,height,touch=false){
   }
   await checkMaps()
   await shot(touch?'phone':'desktop')
+  const press=selector=>touch?el(selector).tap():el(selector).click()
+  const invert=page.getByRole('button',{name:'Invert Y-axis'})
+  await press('#pause')
+  assert.equal(await invert.getAttribute('aria-pressed'),'false')
+  assert.equal(await invert.locator('#dedication').innerText(),'Dedicated to Alister')
+  if(touch)await invert.tap()
+  else await invert.press('Enter')
+  assert.equal(await invert.getAttribute('aria-pressed'),'true')
+  await shot(touch?'phone-options':'options')
+  await page.reload()
+  await press('#pause')
+  assert.equal(await invert.getAttribute('aria-pressed'),'true')
+  await press('[data-action="resume"]')
   if(!touch){
     await el('#localMap').click()
     await el('[data-stop="4"]').click()
@@ -143,7 +156,45 @@ async function check(width,height,touch=false){
     await checkMaps()
     await shot('phone-landscape')
   }
-  console.log('Offline browser checks passed at',width,height)
+  // Check actual movement via the warning at the bottom (+) or top (-) wall.
+  const nearWall=sign=>page.waitForFunction(s=>{
+    const cue=document.querySelector('#wallCue').style
+    return Number(cue.opacity)>.2&&parseFloat(cue.rotate)*s>1
+  },sign)
+  if(touch){
+    const pad=await el('#pad').boundingBox()
+    const x=pad.x+pad.width/2,y=pad.y+pad.height/2
+    const session=safari?null:await page.context().newCDPSession(page)
+    if(session){
+      await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]})
+      await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-pad.height*.4}]})
+    }else{
+      await page.mouse.move(x,y)
+      await page.mouse.down()
+      await page.mouse.move(x,y-pad.height*.4)
+    }
+    await nearWall(1)
+    if(session)await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    else await page.mouse.up()
+  }else{
+    await page.keyboard.down('ArrowUp')
+    await nearWall(1)
+    await page.keyboard.up('ArrowUp')
+    await page.mouse.move(90,320)
+    await page.mouse.down()
+    await page.mouse.move(90,390)
+    await nearWall(-1)
+    await page.mouse.up()
+  }
+  await press('#pause')
+  await shot(touch?'phone-pause':'pause')
+  await press('[data-action="invertY"]')
+  assert.equal(await invert.getAttribute('aria-pressed'),'false')
+  await press('[data-action="resume"]')
+  await page.keyboard.down(touch?'w':'s')
+  await nearWall(touch?-1:1)
+  await page.keyboard.up(touch?'w':'s')
+  console.log('Offline browser checks including Y-axis inversion passed at',width,height)
   await page.close()
 }
 async function handsOff(){

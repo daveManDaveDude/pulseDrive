@@ -21,6 +21,8 @@ Fly the Kestrel through the bloodstream with a miniaturised crew. Start just bey
 | H | Open flight instructions |
 | Esc or P | Pause, resume, restart or change settings |
 
+Open **Flight options** with the sliders icon at launch, or pause during flight. **Invert Y-axis**, dedicated to Alister, reverses vertical steering on the keyboard, mouse and touch pad. With it on, press S or ↓, or drag down, to climb. Direct laser aiming stays the same. The setting defaults to off and the browser remembers your choice.
+
 Steer towards marked microbes until the targeting brackets turn cyan. Tap or hold Space, or press directly on a microbe to aim independently of steering. Purple spiky viruses take one shot and award 100 points. Green rod-shaped bacteria take three hits and award 200 points. The marks below each target show remaining hits. The scanner fades blood cells that block a target, but both red and white cells still damage the hull on contact.
 
 Touch devices have a steering pad and separate action buttons. Move your thumb a little for a small correction or all the way to the edge for a fast dodge. You can aim directly by pressing a microbe, the tumour surface or a fragment while steering with the pad.

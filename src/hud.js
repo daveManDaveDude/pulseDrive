@@ -9,6 +9,8 @@ const icons={
   sound:'<path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/>',
   mute:'<path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path d="M16 9 22 15M22 9 16 15"/>',
   pause:'<path d="M8 5V19 M16 5V19" stroke-width="4" stroke-linecap="butt"/>',
+  options:'<path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',
+  invertY:'<path d="M7 20V4L3 8m4-4 4 4m6-4v16l-4-4m4 4 4-4"/>',
   play:'<path d="M6 4 20 12 6 20Z" fill="currentColor"/>',
   close:'<path d="M5 5 19 19M19 5 5 19"/>',
   pin:'<path d="M12 22C8 17 4.7 13.5 4.7 9A7.3 7.3 0 0 1 19.3 9C19.3 13.5 16 17 12 22Z"/><circle cx="12" cy="9" r="2.5"/>',
@@ -29,7 +31,7 @@ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
 export const touch=matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints>0&&innerWidth<850
 const help=`<p>Pilot the <b>Kestrel</b> through ten tumour sites, starting in the liver and ending in the right kidney. Choose your path at five forks. Then escape in the urine through the bladder and urethra.</p>
 <div class="guide">
-  <div>${touch?'Drag':key('W A S D')+' / '+key('↑ ← ↓ →')}<span>Steer up, left, down or right. Cruise is automatic.</span></div>
+  <div>${touch?'Drag':key('W A S D')+' / '+key('↑ ← ↓ →')}<span>Cruise is automatic. To pull down to climb, turn on Invert Y-axis in the pause menu.</span></div>
   <div>${touch?'Bolt':key('Shift')}<span>Hold to boost. During a fight, tap with at least 35% boost to roll and deflect close debris. Release to recharge.</span></div>
   <div>${touch?'Brake / Fine':key('X')}<span>Hold to slow down and make smaller corrections in flight. In a fight, ${touch?'tap Fine to toggle':'hold X for'} precise steering and a wider lock on incoming debris.</span></div>
   <div>${touch?'Laser':key('Space')}<span>Hold to fire twin lasers. Steer until brackets turn cyan or press a target directly. Fire anywhere on the tumour. A white triangle marks the next threat. Hold on a fragment to track it. Destroy it when it glows gold to ricochet for double damage, or dodge close for points.</span></div>
@@ -103,18 +105,23 @@ export function createHud(){
 }
 
 export function showSheet(type,m,config){
-  const {sound,steady,best}=config
+  const {sound,steady,invertY,best}=config
   const pause=`<div class="menu">
     <button class="primary" data-action="resume">${icon('play')} ${m.state==='ready'?'Back to launch':'Resume flight'}</button>
     <button data-action="atlas">${icon('expand')} Body map</button>
     <button data-action="help">${icon('book')} How to play</button>
+    ${m.state==='ready'?'':'<small class="optionsHeading">Options</small>'}
+    <button data-action="invertY" aria-pressed="${invertY}" aria-labelledby="invertLabel" aria-describedby="dedication">
+      ${icon('invertY')}<span><span id="invertLabel">Invert Y-axis</span><span id="dedication">Dedicated to Alister</span></span>
+      <b>${invertY?'On':'Off'}</b>
+    </button>
     <button data-action="sound">${icon(sound?'sound':'mute')} Sound <b>${sound?'On':'Off'}</b></button>
     ${sound?'<button data-action="testSound">'+icon('pulse')+' Test sound</button>':''}
     <button data-action="motion">${icon('pulse')} Reduced motion <b>${steady?'On':'Off'}</b></button>
     ${m.state==='ready'?'':'<button data-action="restart">Restart level</button><button data-action="home">Return to launch</button>'}
   </div>`
   const won=m.state==='won',end=type==='result'
-  const title={pause:'Flight paused',help:'How to play',atlas:'Body map',result:won?'Crew extracted':'Hull breached'}[type]
+  const title={pause:m.state==='ready'?'Flight options':'Flight paused',help:'How to play',atlas:'Body map',result:won?'Crew extracted':'Hull breached'}[type]
   const result=`<p>${won?'All ten tumours destroyed. The Kestrel rode the flow of urine from the bladder through the urethra. The crew is safely outside.':'Respawn with 100% hull. Your score returns to the last checkpoint.'}</p>
     <div class="numbers"><div><small>Score</small><b>${m.score}</b></div><div><small>Time</small><b>${clock(m.time)}</b></div><div><small>Tumours</small><b>${m.history.length} / ${TOTAL}</b></div></div>
     <div class="tally"><span class="violet">Viruses destroyed <b>${m.viruses}</b></span><span class="lime">Bacteria destroyed <b>${m.bacteria}</b></span></div>
@@ -192,7 +199,13 @@ export function hudUpdate(m,w){
   labelText('nextName',m.phase?m.site.name+' tumour':fork?(m.selecting?m.paths[m.steering>0?1:0].name:m.steering===fork.dir?(fork.kind==='return'?'Deep sweep':m.trip.spur.name):m.site.name):next.name)
   drawRadar($('#radar'),m)
   const ready=m.state==='ready'
-  document.body.dataset.state=m.state
+  if(document.body.dataset.state!==m.state){
+    document.body.dataset.state=m.state
+    const pause=$('#pause')
+    pause.innerHTML=icon(ready?'options':'pause')
+    pause.title=ready?'Flight options (Esc)':'Pause and options (Esc)'
+    pause.setAttribute('aria-label',ready?'Flight options':'Pause')
+  }
   document.body.classList.toggle('battle',!!m.phase&&m.remaining>0)
   labelText('speed',Math.round(m.speed*10))
   labelText('virusCount',m.viruses)
